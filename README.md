@@ -1,7 +1,9 @@
 # PterodactylEggs
 
-Docker-Images für die Pterodactyl-Eggs von EgoPvP Hosting. Die Egg-Dateien selbst liegen im Hosting-Panel unter
-`docs/eggs/`; hier liegen nur die Images, auf die sie verweisen.
+Docker-Images für die Pterodactyl-Eggs von EgoPvP Hosting. Die importierbare Egg-Datei des Webservers liegt unter
+[`eggs/egg-egopvp-webserver.json`](eggs/egg-egopvp-webserver.json) und hängt an jedem
+[Release](https://github.com/NoobKeksTV/PterodactylEggs/releases/latest) (Admin → Nests → Import Egg bzw. im Egg
+„Update Egg“ mit der neuen Datei).
 
 ## Images
 
@@ -26,19 +28,33 @@ Egg-Variablen aus der Umgebung. Im Serverordner (`/home/container`) liegen nur K
 | `config/php/*.ini` | zusätzliche PHP-Einstellungen |
 | `logs/` | `access.log`, `php-error.log`, ab 50 MB rotiert |
 
+### Hooks aus dem Repository (ab 0.2.0)
+
+Damit Anwendungen wie Laravel ohne Handarbeit laufen, führt der Container Dateien aus dem eigenen Repository aus:
+
+| Datei in `webroot/` | Variable zum Überschreiben | Wann |
+|---|---|---|
+| `.egopvp/setup.sh` | `SETUP_SCRIPT` (Pfad relativ zu `webroot/`) | bei jedem Start vor nginx/PHP und nach jedem `deploy` – z. B. Composer im Unterordner, Migrationen, Erstinstallation |
+| `.egopvp/cron.sh` | `CRON_COMMAND` (beliebiger Befehl) | jede Minute zur vollen Minute, Ausgabe in `logs/cron.log`, höchstens 10 Minuten pro Lauf |
+
+Beide laufen als Benutzer `container` mit `webroot/` als Arbeitsordner und allen Egg-Variablen. Gibt es die Dateien
+nicht und sind die Variablen leer, passiert nichts. Schlägt das Setup fehl, startet der Webserver trotzdem.
+`.egopvp/` liegt nie im Document Root bzw. wird von nginx gesperrt (Punkt-Ordner).
+
 Befehle über die Konsole (stdin): `reload` (neu erzeugen, mit `nginx -t` prüfen, ohne Neustart übernehmen),
 `deploy` (Git nach `webroot/`, `composer install`, `reload`), `status`, `stop`. Startmeldung:
 `Webserver running on port <port>`.
 
 Umgebungsvariablen: `SERVER_PORT`, `SERVER_MEMORY` (setzt Wings), `GIT_REPO`, `GIT_BRANCH`, `GIT_USERNAME`,
-`GIT_TOKEN`, `DEPLOY_ON_START`, `COMPOSER_INSTALL`, `DOC_ROOT`, `PHP_MEMORY_LIMIT`, `PHP_MAX_EXECUTION`,
+`GIT_TOKEN`, `DEPLOY_ON_START`, `SETUP_SCRIPT`, `CRON_COMMAND`, `COMPOSER_INSTALL`, `DOC_ROOT`, `PHP_MEMORY_LIMIT`, `PHP_MAX_EXECUTION`,
 `UPLOAD_MAX`, `ACCESS_LOG_ENABLED`, `TRUSTED_PROXIES`, `WEB_WORKERS`. Bedeutung und Standardwerte stehen in der
 Egg-Anleitung `docs/eggs/web/README.md` des Hosting-Panels.
 
 ## Bauen und veröffentlichen
 
-Über GitHub Actions: Actions › „Webserver-Image“ › Run workflow, Variante „alle“ oder eine einzelne. Der Workflow
-läuft nur von Hand. Nach dem ersten Lauf unter Packages › `egopvp-web` › Package settings die Sichtbarkeit auf
+Über GitHub Actions: Workflow „Webserver-Image“. Er läuft automatisch, sobald auf `main` `VERSION`, `images/web/` oder
+`eggs/` geändert wird, und legt danach das Release `v<VERSION>` mit der Egg-Datei an. Von Hand: Actions ›
+„Webserver-Image“ › Run workflow, Variante „alle“ (mit Release) oder eine einzelne. Nach dem ersten Lauf unter Packages › `egopvp-web` › Package settings die Sichtbarkeit auf
 **Public** stellen, sonst kann Wings das Image nicht ziehen. Für neue nginx- und PHP-Versionen den Workflow erneut
 starten; Server bekommen das neue Image beim nächsten Neustart.
 

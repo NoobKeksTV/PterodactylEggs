@@ -1,6 +1,9 @@
 name: Webserver-Image
 
 on:
+  push:
+    branches: [main]
+    paths: ['VERSION', 'images/web/**', 'eggs/**']
   workflow_dispatch:
     inputs:
       variant:
@@ -10,7 +13,7 @@ on:
         options: ['alle', 'php8.4', 'php8.3', 'php8.2', 'static']
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 concurrency:
@@ -25,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: ${{ fromJSON(inputs.variant == 'alle' && '["php8.4","php8.3","php8.2","static"]' || format('["{0}"]', inputs.variant)) }}
+        variant: ${{ fromJSON((github.event_name == 'push' || inputs.variant == 'alle') && '["php8.4","php8.3","php8.2","static"]' || format('["{0}"]', inputs.variant)) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -57,3 +60,23 @@ jobs:
           push: true
           pull: true
           no-cache: true
+
+  release:
+    name: Release (Egg-Datei)
+    needs: build
+    if: github.event_name == 'push' || inputs.variant == 'alle'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: GitHub-Release v<VERSION> mit den Egg-Dateien
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(cat VERSION)"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            gh release upload "v$version" eggs/*.json --clobber
+          else
+            gh release create "v$version" eggs/*.json --target "$GITHUB_SHA" --title "v$version" \
+              --notes "Images: ghcr.io/noobkekstv/egopvp-web:php8.4 / php8.3 / php8.2 / static. Egg: egg-egopvp-webserver.json herunterladen und im Panel unter Admin → Nests importieren bzw. aktualisieren."
+          fi
