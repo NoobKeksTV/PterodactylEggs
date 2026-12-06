@@ -183,6 +183,60 @@ deploy() {
         (cd "${target}" && COMPOSER_HOME="${HOME_DIR}/.composer" composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader) || { fail "composer install failed."; return 1; }
     fi
     log "Deploy finished."
+    DEPLOY_RAN_SETUP=1
+    run_setup
+}
+
+# Hooks from the repository (all optional):
+#   SETUP_SCRIPT  script in webroot, runs on every start and after every deploy (default: .egopvp/setup.sh if present)
+#   CRON_COMMAND  shell command, runs every minute in webroot (default: bash .egopvp/cron.sh if present)
+hook_path() {
+    local value="$1" fallback="$2" path
+    path="${value:-${fallback}}"
+    path="${path#/}"
+    if [[ ! "${path}" =~ ^[A-Za-z0-9._/-]+$ ]] || [[ "/${path}/" == *"/../"* ]]; then
+        fail "Hook \"${path}\" is invalid, ignored."
+        return 1
+    fi
+    [ -f "${HOME_DIR}/webroot/${path}" ] || { [ -n "${value}" ] && fail "Hook ${path} not found in webroot."; return 1; }
+    printf '%s' "${path}"
+}
+
+run_setup() {
+    local script
+    script="$(hook_path "${SETUP_SCRIPT:-}" .egopvp/setup.sh)" || return 0
+    log "Running ${script} ..."
+    if (cd "${HOME_DIR}/webroot" && bash "${script}"); then
+        log "${script} finished."
+    else
+        fail "${script} failed (exit $?), starting anyway."
+    fi
+}
+
+CRON_PID=""
+
+cron_command() {
+    if [ -n "${CRON_COMMAND:-}" ]; then
+        printf '%s' "${CRON_COMMAND}"
+    elif [ -f "${HOME_DIR}/webroot/.egopvp/cron.sh" ]; then
+        printf '%s' "bash .egopvp/cron.sh"
+    fi
+}
+
+start_cron() {
+    local command
+    command="$(cron_command)"
+    [ -z "${command}" ] && return 0
+    rotate_log "${HOME_DIR}/logs/cron.log"
+    (
+        trap 'exit 0' TERM INT
+        while true; do
+            sleep $(( 60 - $(date +%s) % 60 ))
+            (cd "${HOME_DIR}/webroot" && timeout 600 bash -c "${command}") >> "${HOME_DIR}/logs/cron.log" 2>&1 < /dev/null
+        done
+    ) &
+    CRON_PID=$!
+    log "Cron: \"${command}\" every minute (logs/cron.log)."
 }
 
 NGINX_PID=""
@@ -211,6 +265,7 @@ stop_services() {
     log "Stopping webserver ..."
     [ -n "${NGINX_PID}" ] && kill -QUIT "${NGINX_PID}" 2>/dev/null
     [ -n "${PHP_PID}" ] && kill -QUIT "${PHP_PID}" 2>/dev/null
+    [ -n "${CRON_PID}" ] && kill -TERM "${CRON_PID}" 2>/dev/null
     wait 2>/dev/null
     log "Stopped."
     exit 0
@@ -221,6 +276,9 @@ show_status() {
     kill -0 "${NGINX_PID}" 2>/dev/null && log "nginx running" || fail "nginx not running"
     if php_enabled; then
         kill -0 "${PHP_PID}" 2>/dev/null && log "PHP-FPM running" || fail "PHP-FPM not running"
+    fi
+    if [ -n "${CRON_PID}" ]; then
+        kill -0 "${CRON_PID}" 2>/dev/null && log "Cron running: $(cron_command)" || fail "Cron not running"
     fi
     if [ -d "${HOME_DIR}/webroot/.git" ]; then
         log "Git: $(git -C "${HOME_DIR}/webroot" log -1 --format='%h %s (%cr)' 2>/dev/null)"
@@ -241,7 +299,9 @@ if [ -n "${GIT_REPO:-}" ] && { is_true "${DEPLOY_ON_START:-0}" || webroot_replac
     build_config
     activate_config || exit 1
 fi
+[ -z "${DEPLOY_RAN_SETUP:-}" ] && run_setup
 start_services
+start_cron
 sleep 1
 if ! kill -0 "${NGINX_PID}" 2>/dev/null; then
     fail "nginx could not start."
@@ -254,7 +314,7 @@ while true; do
     if read -r -t 5 line; then
         case "${line}" in
             reload) reload_services ;;
-            deploy) deploy && reload_services ;;
+            deploy) deploy && reload_services; [ -z "${CRON_PID}" ] && start_cron ;;
             status) show_status ;;
             stop|end|quit) stop_services ;;
             help|"") show_help ;;

@@ -1,0 +1,185 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": "https://github.com/NoobKeksTV/PterodactylEggs/releases/latest/download/egg-egopvp-webserver.json"
+    },
+    "exported_at": "2026-12-06T15:00:00+01:00",
+    "name": "Webserver (NGINX + PHP)",
+    "author": "zockerboyshd@outlook.de",
+    "description": "EgoPvP Webserver: nginx + PHP-FPM (8.4/8.3/8.2) oder nur nginx. Website aus Git (GIT_REPO) oder per SFTP in webroot/. Hooks aus dem Repository: .egopvp/setup.sh (bei jedem Start und Deploy) und .egopvp/cron.sh (jede Minute). Konsolenbefehle: reload, deploy, status, stop.",
+    "features": null,
+    "docker_images": {
+        "PHP 8.4": "ghcr.io/noobkekstv/egopvp-web:php8.4",
+        "PHP 8.3": "ghcr.io/noobkekstv/egopvp-web:php8.3",
+        "PHP 8.2": "ghcr.io/noobkekstv/egopvp-web:php8.2",
+        "Nur nginx (statisch)": "ghcr.io/noobkekstv/egopvp-web:static"
+    },
+    "file_denylist": [],
+    "startup": "/usr/local/bin/egopvp-web",
+    "config": {
+        "files": "{}",
+        "startup": "{\r\n    \"done\": \"Webserver running on port\"\r\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# EgoPvP Webserver – Installation: legt nur die Ordner an. Das Klonen aus Git übernimmt der Container beim ersten Start.\nset -e\ncd /mnt/server\nmkdir -p webroot logs config/nginx config/php\nif [ -z \"$(ls -A webroot 2>/dev/null)\" ]; then\n    cat > webroot/index.html <<'HTML'\n<!DOCTYPE html><html lang=\"de\"><head><meta charset=\"utf-8\"><title>Webserver bereit</title><!-- egopvp-placeholder --></head>\n<body style=\"font-family:sans-serif;max-width:40rem;margin:4rem auto\"><h1>Webserver bereit</h1><p>Dateien per SFTP nach <code>webroot/</code> laden oder in den Startup-Variablen ein Git-Repository eintragen und neu starten.</p></body></html>\nHTML\nfi\necho \"[install] Fertig. Server starten.\"\n",
+            "container": "ghcr.io/pterodactyl/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Git-Repository",
+            "description": "HTTPS-Adresse des Repositorys, z. B. https://github.com/user/website. Leer = Dateien per SFTP.",
+            "env_variable": "GIT_REPO",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255|regex:/^https:\\/\\//",
+            "field_type": "text"
+        },
+        {
+            "name": "Git-Branch",
+            "description": "Branch oder Tag. Leer = Standard-Branch.",
+            "env_variable": "GIT_BRANCH",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Git-Benutzer",
+            "description": "Benutzername für private Repositorys (bei GitHub-Tokens egal).",
+            "env_variable": "GIT_USERNAME",
+            "default_value": "x-access-token",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Git-Token",
+            "description": "Zugriffstoken für private Repositorys (GitHub: Fine-grained Token mit Contents: Read).",
+            "env_variable": "GIT_TOKEN",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Bei jedem Start deployen",
+            "description": "1 = bei jedem Start den neuesten Stand aus Git holen (sonst nur beim ersten Start oder per Konsolenbefehl deploy).",
+            "env_variable": "DEPLOY_ON_START",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Composer install",
+            "description": "1 = composer install, wenn webroot/composer.json existiert.",
+            "env_variable": "COMPOSER_INSTALL",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Document Root",
+            "description": "Unterordner von webroot/, der ausgeliefert wird, z. B. public oder core/public. Leer = webroot/.",
+            "env_variable": "DOC_ROOT",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100|regex:/^[A-Za-z0-9._\\/-]*$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Setup-Skript",
+            "description": "Skript in webroot/, das bei jedem Start und nach jedem Deploy läuft. Leer = .egopvp/setup.sh, falls vorhanden.",
+            "env_variable": "SETUP_SCRIPT",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:150|regex:/^[A-Za-z0-9._\\/-]*$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Cron-Befehl",
+            "description": "Befehl, der jede Minute in webroot/ läuft (Ausgabe in logs/cron.log). Leer = bash .egopvp/cron.sh, falls vorhanden.",
+            "env_variable": "CRON_COMMAND",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "PHP memory_limit (MB)",
+            "description": "Arbeitsspeicher pro PHP-Prozess in MB.",
+            "env_variable": "PHP_MEMORY_LIMIT",
+            "default_value": "256",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:64,4096",
+            "field_type": "text"
+        },
+        {
+            "name": "PHP max_execution_time (s)",
+            "description": "Maximale Laufzeit eines PHP-Aufrufs in Sekunden.",
+            "env_variable": "PHP_MAX_EXECUTION",
+            "default_value": "60",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:5,3600",
+            "field_type": "text"
+        },
+        {
+            "name": "Upload-Limit (MB)",
+            "description": "Größte Anfrage bzw. Datei in MB.",
+            "env_variable": "UPLOAD_MAX",
+            "default_value": "64",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,2048",
+            "field_type": "text"
+        },
+        {
+            "name": "Access-Log",
+            "description": "1 = Zugriffe in logs/access.log schreiben.",
+            "env_variable": "ACCESS_LOG_ENABLED",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Vertrauenswürdige Proxys",
+            "description": "IPs/Netze des Reverse-Proxys (kommagetrennt, z. B. 172.18.0.1 oder 10.0.0.0/8) – für echte Besucher-IPs.",
+            "env_variable": "TRUSTED_PROXIES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "nginx-Worker",
+            "description": "Anzahl nginx-Worker.",
+            "env_variable": "WEB_WORKERS",
+            "default_value": "2",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,16",
+            "field_type": "text"
+        }
+    ]
+}
