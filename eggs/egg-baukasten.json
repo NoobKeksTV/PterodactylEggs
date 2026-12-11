@@ -1,0 +1,203 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": "https://github.com/NoobKeksTV/PterodactylEggs/releases/latest/download/egg-baukasten.json"
+    },
+    "exported_at": "2026-12-11T15:00:00+01:00",
+    "name": "Baukasten (gemietet)",
+    "author": "zockerboyshd@outlook.de",
+    "description": "Baukasten als gemietete Software. Der Programmcode steckt fest im Docker-Image (/app) und ist NICHT im Dateibrowser/SFTP sichtbar. Im Volume (/home/container) liegen nur die Daten des Kunden: .env, storage (Uploads, Logs, Backups), die SQLite-Datenbank und themes. Installation beim ersten Start automatisch; danach im Browser per Einrichtungs-Link fertigstellen. Image privat auf GHCR – Registry-Login auf der Node nötig.",
+    "features": null,
+    "docker_images": {
+        "PHP 8.4": "ghcr.io/noobkekstv/baukasten-pterodactyl:php8.4",
+        "PHP 8.3": "ghcr.io/noobkekstv/baukasten-pterodactyl:php8.3"
+    },
+    "file_denylist": [],
+    "startup": "/usr/local/bin/baukasten-entrypoint",
+    "config": {
+        "files": "{}",
+        "startup": "{\r\n    \"done\": \"läuft auf Port\"\r\n}",
+        "logs": "{}",
+        "stop": "SIGTERM"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# Baukasten (gemietet): der Code steckt im Image unter /app. Hier nur die leeren Datenordner anlegen.\nmkdir -p /mnt/server/storage /mnt/server/database /mnt/server/themes\necho \"[install] Datenordner angelegt. Server starten – Baukasten installiert sich beim ersten Start selbst.\"\n",
+            "container": "ghcr.io/pterodactyl/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Öffentliche URL",
+            "description": "Adresse der Seite mit https://, z. B. https://meine-domain.de. Setzt APP_URL und macht den Einrichtungs-Link in der Konsole anklickbar.",
+            "env_variable": "BK_URL",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255|regex:/^(https?:\\/\\/.+)?$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Automatisch installieren",
+            "description": "1 = beim ersten Start automatisch einrichten. 0 = stattdessen Web-Installer unter /install.",
+            "env_variable": "BK_AUTO_INSTALL",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Datenbank",
+            "description": "sqlite (einfach, Datei im Volume) oder mysql/mariadb.",
+            "env_variable": "BK_DB_CONNECTION",
+            "default_value": "sqlite",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:sqlite,mysql,mariadb",
+            "field_type": "text"
+        },
+        {
+            "name": "DB-Host",
+            "description": "Nur bei MySQL/MariaDB.",
+            "env_variable": "BK_DB_HOST",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "DB-Port",
+            "description": "Nur bei MySQL/MariaDB.",
+            "env_variable": "BK_DB_PORT",
+            "default_value": "3306",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|integer|between:1,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "DB-Name",
+            "description": "Nur bei MySQL/MariaDB.",
+            "env_variable": "BK_DB_DATABASE",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:191",
+            "field_type": "text"
+        },
+        {
+            "name": "DB-Benutzer",
+            "description": "Nur bei MySQL/MariaDB.",
+            "env_variable": "BK_DB_USERNAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:191",
+            "field_type": "text"
+        },
+        {
+            "name": "DB-Passwort",
+            "description": "Nur bei MySQL/MariaDB.",
+            "env_variable": "BK_DB_PASSWORD",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Admin-E-Mail",
+            "description": "Optional: Admin-Konto gleich beim Start anlegen. Leer = im Einrichtungs-Assistenten.",
+            "env_variable": "BK_ADMIN_EMAIL",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|email",
+            "field_type": "text"
+        },
+        {
+            "name": "Admin-Passwort",
+            "description": "Nur zusammen mit Admin-E-Mail.",
+            "env_variable": "BK_ADMIN_PASSWORD",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Admin-Name",
+            "description": "Nur zusammen mit Admin-E-Mail.",
+            "env_variable": "BK_ADMIN_NAME",
+            "default_value": "Administrator",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Seitenname",
+            "description": "Optional: Name der Website für die Erstinstallation.",
+            "env_variable": "BK_SITE_NAME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:120",
+            "field_type": "text"
+        },
+        {
+            "name": "Module",
+            "description": "Optional: kommagetrennt vorinstallieren, z. B. blog,contact.",
+            "env_variable": "BK_MODULES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Theme",
+            "description": "Optional: Start-Theme, z. B. aurora.",
+            "env_variable": "BK_THEME",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:100",
+            "field_type": "text"
+        },
+        {
+            "name": "Upload-Limit (MB)",
+            "description": "Größte Anfrage bzw. Datei in MB.",
+            "env_variable": "UPLOAD_MAX",
+            "default_value": "64",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,2048",
+            "field_type": "text"
+        },
+        {
+            "name": "Updates beim Start",
+            "description": "0 = beim Start ausstehende Updates (Migrationen) einspielen. 1 = überspringen.",
+            "env_variable": "BK_SKIP_UPDATE",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Vertrauenswürdige Proxys",
+            "description": "IPs/Netze des Reverse-Proxys oder * (für Besucher-IP/HTTPS hinter dem Proxy). Leer = * wird gesetzt.",
+            "env_variable": "TRUSTED_PROXIES",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        }
+    ]
+}

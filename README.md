@@ -16,6 +16,21 @@ Docker-Images für die Pterodactyl-Eggs von EgoPvP Hosting. Die importierbare Eg
 
 PHP-Erweiterungen: opcache, mysql, pgsql, sqlite3, curl, gd, intl, mbstring, xml, zip, bcmath, redis, imagick.
 
+## Baukasten (gemietet) – `eggs/egg-baukasten.json`
+
+Egg für Baukasten als **gemietete** Software: Der Code steckt fest im Image `ghcr.io/noobkekstv/baukasten-pterodactyl`
+(unter `/app`) und ist NICHT im Dateibrowser/SFTP sichtbar. Im Volume `/home/container` liegen nur Kundendaten
+(`.env`, `storage`, SQLite-DB, `themes`). Gebaut wird das Image im Repo `WebsiteBuilder` (Workflow „Pterodactyl-Image“).
+
+Das Paket ist **privat**. Auf jeder Node einmalig einloggen, sonst kann Wings das Image nicht ziehen:
+
+```bash
+docker login ghcr.io -u NoobKeksTV -p <TOKEN_MIT_read:packages>
+```
+
+Egg importieren/aktualisieren: [egg-baukasten.json](https://github.com/NoobKeksTV/PterodactylEggs/releases/latest/download/egg-baukasten.json).
+Grenzen & Details: `deploy/pterodactyl/rental-image.md` im WebsiteBuilder-Repo.
+
 ## Webserver-Image (`images/web`)
 
 Der Container erzeugt die nginx- und PHP-Konfiguration bei jedem Start aus `templates/` und liest dafür die
