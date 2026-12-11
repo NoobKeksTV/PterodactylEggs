@@ -36,6 +36,11 @@ docker:
 Danach Wings neu starten: `systemctl restart wings`. Das Token erzeugst du unter GitHub → Settings → Developer
 settings → Personal access tokens (classic) mit dem Scope `read:packages`.
 
+**Lizenz:** Die Variablen `BK_LICENSE_KEY` und `BK_LICENSE_SERVER` sind für Kunden unsichtbar. Den Key setzt das
+EgoPvP Hosting Panel nach der Einrichtung automatisch, wenn im Paket der Schalter „Baukasten gehostet“ an ist.
+Bestehende Server bekommen die neuen Variablen erst nach dem Egg-Update; danach im Panel unter
+Admin › Baukasten-Lizenzen „Key erneut an Server senden“.
+
 Egg importieren/aktualisieren: [egg-baukasten.json](https://github.com/NoobKeksTV/PterodactylEggs/releases/latest/download/egg-baukasten.json).
 Grenzen & Details: `deploy/pterodactyl/rental-image.md` im WebsiteBuilder-Repo.
 
