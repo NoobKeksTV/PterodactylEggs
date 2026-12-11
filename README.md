@@ -22,11 +22,19 @@ Egg für Baukasten als **gemietete** Software: Der Code steckt fest im Image `gh
 (unter `/app`) und ist NICHT im Dateibrowser/SFTP sichtbar. Im Volume `/home/container` liegen nur Kundendaten
 (`.env`, `storage`, SQLite-DB, `themes`). Gebaut wird das Image im Repo `WebsiteBuilder` (Workflow „Pterodactyl-Image“).
 
-Das Paket ist **privat**. Auf jeder Node einmalig einloggen, sonst kann Wings das Image nicht ziehen:
+Das Paket ist **privat**. Damit Wings das Image ziehen kann, die GHCR-Zugangsdaten auf **jeder Node** in
+`/etc/pterodactyl/config.yml` eintragen (Wings zieht Images über die Docker-API mit diesen Daten, nicht über `docker login`):
 
-```bash
-docker login ghcr.io -u NoobKeksTV -p <TOKEN_MIT_read:packages>
+```yaml
+docker:
+  registries:
+    ghcr.io:
+      username: "NoobKeksTV"
+      password: "<TOKEN_MIT_read:packages>"
 ```
+
+Danach Wings neu starten: `systemctl restart wings`. Das Token erzeugst du unter GitHub → Settings → Developer
+settings → Personal access tokens (classic) mit dem Scope `read:packages`.
 
 Egg importieren/aktualisieren: [egg-baukasten.json](https://github.com/NoobKeksTV/PterodactylEggs/releases/latest/download/egg-baukasten.json).
 Grenzen & Details: `deploy/pterodactyl/rental-image.md` im WebsiteBuilder-Repo.
