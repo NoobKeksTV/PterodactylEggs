@@ -4,7 +4,7 @@
         "version": "PTDL_v2",
         "update_url": "https://github.com/NoobKeksTV/PterodactylEggs/releases/latest/download/egg-baukasten.json"
     },
-    "exported_at": "2026-12-11T15:00:00+01:00",
+    "exported_at": "2026-12-11T14:00:00+01:00",
     "name": "Baukasten (gemietet)",
     "author": "zockerboyshd@outlook.de",
     "description": "Baukasten als gemietete Software. Der Programmcode steckt fest im Docker-Image (/app) und ist NICHT im Dateibrowser/SFTP sichtbar. Im Volume (/home/container) liegen nur die Daten des Kunden: .env, storage (Uploads, Logs, Backups), die SQLite-Datenbank und themes. Installation beim ersten Start automatisch; danach im Browser per Einrichtungs-Link fertigstellen. Image privat auf GHCR – Registry-Login auf der Node nötig.",
@@ -197,6 +197,26 @@
             "user_viewable": true,
             "user_editable": true,
             "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Lizenzschlüssel",
+            "description": "Wird vom EgoPvP Hosting Panel automatisch gesetzt (Paket-Schalter „Baukasten gehostet“). Nicht von Hand ändern.",
+            "env_variable": "BK_LICENSE_KEY",
+            "default_value": "",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "nullable|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Lizenzserver",
+            "description": "Adresse des Lizenzservers (EgoPvP Hosting Panel).",
+            "env_variable": "BK_LICENSE_SERVER",
+            "default_value": "https://egopvp-hosting.com",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|url|max:255",
             "field_type": "text"
         }
     ]
