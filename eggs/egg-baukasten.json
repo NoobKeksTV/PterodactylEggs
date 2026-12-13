@@ -19,7 +19,7 @@
         "files": "{}",
         "startup": "{\r\n    \"done\": \"läuft auf Port\"\r\n}",
         "logs": "{}",
-        "stop": "SIGTERM"
+        "stop": "^SIGTERM"
     },
     "scripts": {
         "installation": {
