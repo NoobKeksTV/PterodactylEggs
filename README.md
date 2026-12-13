@@ -41,6 +41,11 @@ EgoPvP Hosting Panel nach der Einrichtung automatisch, wenn im Paket der Schalte
 Bestehende Server bekommen die neuen Variablen erst nach dem Egg-Update; danach im Panel unter
 Admin › Baukasten-Lizenzen „Key erneut an Server senden“.
 
+**Stoppen:** Stopp-Signal ist `^SIGTERM` (ab 0.4.1). Das `^` sagt Pterodactyl, dass es ein Signal ist – ohne `^`
+wird der Wert nur als Text in die Konsole geschickt. Wer das Egg vor 0.4.1 importiert hat: Egg neu importieren oder im
+Panel unter Nests › Baukasten › Configuration „Stop Command“ auf `^SIGTERM` setzen. Das Image (Core ≥ 1.2.1) versteht
+zusätzlich den Konsolenbefehl `stop`.
+
 Egg importieren/aktualisieren: [egg-baukasten.json](https://github.com/NoobKeksTV/PterodactylEggs/releases/latest/download/egg-baukasten.json).
 Grenzen & Details: `deploy/pterodactyl/rental-image.md` im WebsiteBuilder-Repo.
 
