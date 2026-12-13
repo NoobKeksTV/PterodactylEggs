@@ -36,6 +36,10 @@ docker:
 Danach Wings neu starten: `systemctl restart wings`. Das Token erzeugst du unter GitHub → Settings → Developer
 settings → Personal access tokens (classic) mit dem Scope `read:packages`.
 
+**Einstellungen:** Das Egg enthält nur technische Variablen (Adresse, Datenbank, Upload-Größe, Proxy, Lizenz).
+Name der Website, Admin-Konto, Module und Theme legt der Kunde im Einrichtungs-Assistenten fest und ändert sie später im
+Admin. Die früheren Variablen `BK_SITE_NAME`, `BK_ADMIN_*`, `BK_MODULES` und `BK_THEME` sind ab 0.5.0 entfernt.
+
 **Lizenz:** Die Variablen `BK_LICENSE_KEY` und `BK_LICENSE_SERVER` sind für Kunden unsichtbar. Den Key setzt das
 EgoPvP Hosting Panel nach der Einrichtung automatisch, wenn im Paket der Schalter „Baukasten gehostet“ an ist.
 Bestehende Server bekommen die neuen Variablen erst nach dem Egg-Update; danach im Panel unter

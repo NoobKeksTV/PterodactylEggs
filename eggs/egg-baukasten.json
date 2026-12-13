@@ -4,7 +4,7 @@
         "version": "PTDL_v2",
         "update_url": "https://github.com/NoobKeksTV/PterodactylEggs/releases/latest/download/egg-baukasten.json"
     },
-    "exported_at": "2026-12-11T14:00:00+01:00",
+    "exported_at": "2026-12-13T19:00:00+01:00",
     "name": "Baukasten (gemietet)",
     "author": "zockerboyshd@outlook.de",
     "description": "Baukasten als gemietete Software. Der Programmcode steckt fest im Docker-Image (/app) und ist NICHT im Dateibrowser/SFTP sichtbar. Im Volume (/home/container) liegen nur die Daten des Kunden: .env, storage (Uploads, Logs, Backups), die SQLite-Datenbank und themes. Installation beim ersten Start automatisch; danach im Browser per Einrichtungs-Link fertigstellen. Image privat auf GHCR – Registry-Login auf der Node nötig.",
@@ -107,66 +107,6 @@
             "user_viewable": true,
             "user_editable": true,
             "rules": "nullable|string|max:255",
-            "field_type": "text"
-        },
-        {
-            "name": "Admin-E-Mail",
-            "description": "Optional: Admin-Konto gleich beim Start anlegen. Leer = im Einrichtungs-Assistenten.",
-            "env_variable": "BK_ADMIN_EMAIL",
-            "default_value": "",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "nullable|email",
-            "field_type": "text"
-        },
-        {
-            "name": "Admin-Passwort",
-            "description": "Nur zusammen mit Admin-E-Mail.",
-            "env_variable": "BK_ADMIN_PASSWORD",
-            "default_value": "",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "nullable|string|max:255",
-            "field_type": "text"
-        },
-        {
-            "name": "Admin-Name",
-            "description": "Nur zusammen mit Admin-E-Mail.",
-            "env_variable": "BK_ADMIN_NAME",
-            "default_value": "Administrator",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "nullable|string|max:100",
-            "field_type": "text"
-        },
-        {
-            "name": "Seitenname",
-            "description": "Optional: Name der Website für die Erstinstallation.",
-            "env_variable": "BK_SITE_NAME",
-            "default_value": "",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "nullable|string|max:120",
-            "field_type": "text"
-        },
-        {
-            "name": "Module",
-            "description": "Optional: kommagetrennt vorinstallieren, z. B. blog,contact.",
-            "env_variable": "BK_MODULES",
-            "default_value": "",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "nullable|string|max:255",
-            "field_type": "text"
-        },
-        {
-            "name": "Theme",
-            "description": "Optional: Start-Theme, z. B. aurora.",
-            "env_variable": "BK_THEME",
-            "default_value": "",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "nullable|string|max:100",
             "field_type": "text"
         },
         {
