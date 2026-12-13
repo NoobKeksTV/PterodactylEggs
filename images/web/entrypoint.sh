@@ -183,13 +183,14 @@ deploy() {
         (cd "${target}" && COMPOSER_HOME="${HOME_DIR}/.composer" composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader) || { fail "composer install failed."; return 1; }
     fi
     log "Deploy finished."
-    DEPLOY_RAN_SETUP=1
-    run_setup
+    DEPLOY_RAN_HOOKS=1
+    run_hooks
 }
 
 # Hooks from the repository (all optional):
-#   SETUP_SCRIPT  script in webroot, runs on every start and after every deploy (default: .egopvp/setup.sh if present)
-#   CRON_COMMAND  shell command, runs every minute in webroot (default: bash .egopvp/cron.sh if present)
+#   INSTALL_SCRIPT  script in webroot, runs once: on the first start or deploy where it exists (default: .egopvp/install.sh if present)
+#   SETUP_SCRIPT    script in webroot, runs on every start and after every deploy (default: .egopvp/setup.sh if present)
+#   CRON_COMMAND    shell command, runs every minute in webroot (default: bash .egopvp/cron.sh if present)
 hook_path() {
     local value="$1" fallback="$2" path
     path="${value:-${fallback}}"
@@ -202,15 +203,41 @@ hook_path() {
     printf '%s' "${path}"
 }
 
-run_setup() {
-    local script
-    script="$(hook_path "${SETUP_SCRIPT:-}" .egopvp/setup.sh)" || return 0
+INSTALL_MARKER="${HOME_DIR}/.egopvp-install-done"
+
+run_script() {
+    local script="$1"
     log "Running ${script} ..."
     if (cd "${HOME_DIR}/webroot" && bash "${script}"); then
         log "${script} finished."
+        return 0
     else
         fail "${script} failed (exit $?), starting anyway."
+        return 1
     fi
+}
+
+run_install() {
+    [ -f "${INSTALL_MARKER}" ] && return 0
+    local script
+    script="$(hook_path "${INSTALL_SCRIPT:-}" .egopvp/install.sh)" || return 0
+    if run_script "${script}"; then
+        printf '%s %s\n' "$(date -Iseconds)" "${script}" > "${INSTALL_MARKER}"
+        log "${script} will not run again. Delete ${INSTALL_MARKER#${HOME_DIR}/} to repeat it on the next start."
+    else
+        fail "${script} will run again on the next start."
+    fi
+}
+
+run_setup() {
+    local script
+    script="$(hook_path "${SETUP_SCRIPT:-}" .egopvp/setup.sh)" || return 0
+    run_script "${script}"
+}
+
+run_hooks() {
+    run_install
+    run_setup
 }
 
 CRON_PID=""
@@ -299,7 +326,7 @@ if [ -n "${GIT_REPO:-}" ] && { is_true "${DEPLOY_ON_START:-0}" || webroot_replac
     build_config
     activate_config || exit 1
 fi
-[ -z "${DEPLOY_RAN_SETUP:-}" ] && run_setup
+[ -z "${DEPLOY_RAN_HOOKS:-}" ] && run_hooks
 start_services
 start_cron
 sleep 1

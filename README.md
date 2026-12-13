@@ -62,19 +62,24 @@ Damit Anwendungen wie Laravel ohne Handarbeit laufen, führt der Container Datei
 
 | Datei in `webroot/` | Variable zum Überschreiben | Wann |
 |---|---|---|
-| `.egopvp/setup.sh` | `SETUP_SCRIPT` (Pfad relativ zu `webroot/`) | bei jedem Start vor nginx/PHP und nach jedem `deploy` – z. B. Composer im Unterordner, Migrationen, Erstinstallation |
+| `.egopvp/install.sh` | `INSTALL_SCRIPT` (Pfad relativ zu `webroot/`) | nur einmal (ab 0.4.0): beim ersten Start oder `deploy`, bei dem die Datei vorhanden ist, vor dem Setup – z. B. `.env` anlegen, `key:generate`, Erstinstallation |
+| `.egopvp/setup.sh` | `SETUP_SCRIPT` (Pfad relativ zu `webroot/`) | bei jedem Start vor nginx/PHP und nach jedem `deploy` – z. B. Composer im Unterordner, Migrationen |
 | `.egopvp/cron.sh` | `CRON_COMMAND` (beliebiger Befehl) | jede Minute zur vollen Minute, Ausgabe in `logs/cron.log`, höchstens 10 Minuten pro Lauf |
 
-Beide laufen als Benutzer `container` mit `webroot/` als Arbeitsordner und allen Egg-Variablen. Gibt es die Dateien
-nicht und sind die Variablen leer, passiert nichts. Schlägt das Setup fehl, startet der Webserver trotzdem.
+Nach erfolgreichem Install-Skript legt der Container `/home/container/.egopvp-install-done` an (Zeitpunkt und Skript)
+und überspringt es danach, auch bei jedem weiteren `deploy`. Schlägt es fehl, entsteht keine Marke und es läuft beim
+nächsten Start erneut. Zum Wiederholen die Datei löschen und neu starten.
+
+Alle Hooks laufen als Benutzer `container` mit `webroot/` als Arbeitsordner und allen Egg-Variablen. Gibt es die Dateien
+nicht und sind die Variablen leer, passiert nichts. Schlägt ein Skript fehl, startet der Webserver trotzdem.
 `.egopvp/` liegt nie im Document Root bzw. wird von nginx gesperrt (Punkt-Ordner).
 
 Befehle über die Konsole (stdin): `reload` (neu erzeugen, mit `nginx -t` prüfen, ohne Neustart übernehmen),
-`deploy` (Git nach `webroot/`, `composer install`, `reload`), `status`, `stop`. Startmeldung:
+`deploy` (Git nach `webroot/`, `composer install`, Hooks, `reload`), `status`, `stop`. Startmeldung:
 `Webserver running on port <port>`.
 
 Umgebungsvariablen: `SERVER_PORT`, `SERVER_MEMORY` (setzt Wings), `GIT_REPO`, `GIT_BRANCH`, `GIT_USERNAME`,
-`GIT_TOKEN`, `DEPLOY_ON_START`, `SETUP_SCRIPT`, `CRON_COMMAND`, `COMPOSER_INSTALL`, `DOC_ROOT`, `PHP_MEMORY_LIMIT`, `PHP_MAX_EXECUTION`,
+`GIT_TOKEN`, `DEPLOY_ON_START`, `INSTALL_SCRIPT`, `SETUP_SCRIPT`, `CRON_COMMAND`, `COMPOSER_INSTALL`, `DOC_ROOT`, `PHP_MEMORY_LIMIT`, `PHP_MAX_EXECUTION`,
 `UPLOAD_MAX`, `ACCESS_LOG_ENABLED`, `TRUSTED_PROXIES`, `WEB_WORKERS`. Bedeutung und Standardwerte stehen in der
 Egg-Anleitung `docs/eggs/web/README.md` des Hosting-Panels.
 

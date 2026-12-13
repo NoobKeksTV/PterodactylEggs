@@ -4,10 +4,10 @@
         "version": "PTDL_v2",
         "update_url": "https://github.com/NoobKeksTV/PterodactylEggs/releases/latest/download/egg-egopvp-webserver.json"
     },
-    "exported_at": "2026-12-06T15:00:00+01:00",
+    "exported_at": "2026-12-13T13:30:00+01:00",
     "name": "Webserver (NGINX + PHP)",
     "author": "zockerboyshd@outlook.de",
-    "description": "EgoPvP Webserver: nginx + PHP-FPM (8.4/8.3/8.2) oder nur nginx. Website aus Git (GIT_REPO) oder per SFTP in webroot/. Hooks aus dem Repository: .egopvp/setup.sh (bei jedem Start und Deploy) und .egopvp/cron.sh (jede Minute). Konsolenbefehle: reload, deploy, status, stop.",
+    "description": "EgoPvP Webserver: nginx + PHP-FPM (8.4/8.3/8.2) oder nur nginx. Website aus Git (GIT_REPO) oder per SFTP in webroot/. Hooks aus dem Repository: .egopvp/install.sh (nur einmal), .egopvp/setup.sh (bei jedem Start und Deploy) und .egopvp/cron.sh (jede Minute). Konsolenbefehle: reload, deploy, status, stop.",
     "features": null,
     "docker_images": {
         "PHP 8.4": "ghcr.io/noobkekstv/egopvp-web:php8.4",
@@ -102,8 +102,18 @@
             "field_type": "text"
         },
         {
+            "name": "Install-Skript",
+            "description": "Skript in webroot/, das nur einmal läuft: beim ersten Start oder Deploy, bei dem es vorhanden ist, vor dem Setup-Skript. Leer = .egopvp/install.sh, falls vorhanden. Wiederholen: .egopvp-install-done im Serverordner löschen und neu starten.",
+            "env_variable": "INSTALL_SCRIPT",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:150|regex:/^[A-Za-z0-9._\\/-]*$/",
+            "field_type": "text"
+        },
+        {
             "name": "Setup-Skript",
-            "description": "Skript in webroot/, das bei jedem Start und nach jedem Deploy läuft. Leer = .egopvp/setup.sh, falls vorhanden.",
+            "description": "Skript in webroot/, das bei jedem Start und nach jedem Deploy läuft, z. B. für Migrationen. Leer = .egopvp/setup.sh, falls vorhanden.",
             "env_variable": "SETUP_SCRIPT",
             "default_value": "",
             "user_viewable": true,
