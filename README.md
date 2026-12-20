@@ -9,7 +9,7 @@ Docker-Images für die Pterodactyl-Eggs von EgoPvP Hosting. Die importierbare Eg
 
 | Image | Egg | Inhalt |
 |---|---|---|
-| `ghcr.io/noobkekstv/egopvp-web:php8.4` | Webserver (NGINX + PHP) | Debian bookworm-slim, nginx-light, PHP-FPM 8.4 (sury), Composer, Git |
+| `ghcr.io/noobkekstv/egopvp-web:php8.4` | Webserver (NGINX + PHP) | Debian bookworm-slim, nginx stable von nginx.org (mind. 1.30.9), PHP-FPM 8.4 (sury), Composer, Git |
 | `ghcr.io/noobkekstv/egopvp-web:php8.3` | Webserver (NGINX + PHP) | wie oben mit PHP 8.3 |
 | `ghcr.io/noobkekstv/egopvp-web:php8.2` | Webserver (NGINX + PHP) | wie oben mit PHP 8.2 |
 | `ghcr.io/noobkekstv/egopvp-web:static` | Webserver (NGINX + PHP) | nur nginx, ohne PHP |
